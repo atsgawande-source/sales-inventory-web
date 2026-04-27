@@ -6,9 +6,16 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseInMemoryDatabase("SalesInventoryDb"));
+    options.UseSqlite("Data Source=salesinventory.db"));
 
 var app = builder.Build();
+
+// Initialize database with sample data
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    context.Database.EnsureCreated(); // Creates DB if not exists
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
